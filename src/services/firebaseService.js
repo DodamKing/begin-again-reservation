@@ -12,6 +12,9 @@ import {
     onSnapshot
 } from 'firebase/firestore'
 import { db } from '../firebase/config'
+import { DevMockService } from './devMockService'
+
+// 로컬 개발(.env 없음)에서는 가짜 데이터로 동작. 조건을 각 메서드에 직접 써야 배포 빌드에서 통째로 제거됨
 
 const COLLECTION_NAME = 'begin-again-reservations'
 
@@ -19,6 +22,7 @@ export class FirebaseService {
 
     // 월별 예약 데이터 가져오기
     static async getBookings(startDate, endDate) {
+        if (import.meta.env.DEV && !db) return DevMockService.getBookings(startDate, endDate)
         try {
             const q = query(
                 collection(db, COLLECTION_NAME),
@@ -53,6 +57,7 @@ export class FirebaseService {
 
     // 새 예약 생성
     static async createBooking(bookingData) {
+        if (import.meta.env.DEV && !db) return DevMockService.createBooking(bookingData)
         try {
             const docRef = await addDoc(collection(db, COLLECTION_NAME), {
                 ...bookingData,
@@ -75,6 +80,7 @@ export class FirebaseService {
 
     // 예약 수정
     static async updateBooking(id, bookingData) {
+        if (import.meta.env.DEV && !db) return DevMockService.updateBooking(id, bookingData)
         try {
             const bookingRef = doc(db, COLLECTION_NAME, id)
             await updateDoc(bookingRef, {
@@ -97,6 +103,7 @@ export class FirebaseService {
 
     // 예약 삭제
     static async deleteBooking(id) {
+        if (import.meta.env.DEV && !db) return DevMockService.deleteBooking(id)
         try {
             await deleteDoc(doc(db, COLLECTION_NAME, id))
 
@@ -115,6 +122,7 @@ export class FirebaseService {
 
     // 실시간 리스너 설정
     static subscribeToBookings(startDate, endDate, callback, onError) {
+        if (import.meta.env.DEV && !db) return DevMockService.subscribeToBookings(startDate, endDate, callback)
         if (!db) {
             console.warn('Firebase 미설정 - 개발 모드, 빈 데이터 반환')
             callback([])
